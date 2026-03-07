@@ -16,11 +16,9 @@ const otherSolution = document.getElementById("other-solution");
 //Function for updating border color
 function setClass(element, booleanCheck) {
   if (booleanCheck) {
-    element.classList.remove("red-border");
-    element.classList.add("green-border");
+    element.style.borderColor = "green";
   } else {
-    element.classList.remove("green-border");
-    element.classList.add("red-border");
+    element.style.borderColor = "red";
   }
 }
 
@@ -47,18 +45,12 @@ function validateOrderCode(element) {
 
 //Check if the quantity field contains a positive integer
 function validateInteger(element) {
-  return element.value.trim() > 0;
+  return Number(element.value.trim()) > 0;
 }
 
 //Check if any complaint checkbox is checked
 function validateChecked(field, elements) {
-  if ([...elements].some((el) => el.checked)) {
-    field.classList.remove("red-border");
-    field.classList.add("green-border");
-  } else {
-    field.classList.remove("green-border");
-    field.classList.add("red-border");
-  }
+  return [...elements].some((el) => el.checked);
 }
 
 //Validates if character length is over 20 chars
@@ -94,13 +86,18 @@ quantity.addEventListener("change", () => {
 //Checks checkbox field for changes
 complaintCheckboxes.forEach((checkbox) => {
   checkbox.addEventListener("change", () => {
-    validateChecked(complaintFieldset, complaintCheckboxes);
+    const valid = validateChecked(complaintFieldset, complaintCheckboxes);
+    setClass(complaintFieldset, valid);
   });
 });
 
 //Checks if checkbox/radio is checked and calls additional function if positive.
 function isChecked(other, field) {
-  if (!other.checked) return true;
+  if (!other.checked) {
+    field.classList.remove("red-border");
+    field.classList.remove("green-border");
+    return true;
+  }
 
   const valid = validateCharLength(field);
   setClass(field, valid);
@@ -117,7 +114,8 @@ complaintDesc.addEventListener("change", () => {
 //Checks radio fields for changes
 solutionRadios.forEach((radio) => {
   radio.addEventListener("change", () => {
-    validateChecked(solutionFieldset, solutionRadios);
+    const valid = validateChecked(solutionFieldset, solutionRadios);
+    setClass(solutionFieldset, valid);
   });
 });
 
@@ -127,29 +125,30 @@ solutionDesc.addEventListener("change", () => {
 });
 
 const fieldMap = {
-  fullName,
-  eMail,
-  orderNo,
-  productCode,
-  quantity,
-  complaintCheckboxes: complaintFieldset,
-  complaintDesc,
-  solutionRadios: solutionFieldset,
-  solutionDesc,
+  "full-name": fullName,
+  email: eMail,
+  "order-no": orderNo,
+  "product-code": productCode,
+  quantity: quantity,
+  "complaints-group": complaintFieldset,
+  "complaint-description": complaintDesc,
+  "solutions-group": solutionFieldset,
+  "solution-description": solutionDesc,
 };
 
 function validateForm() {
   const formStatus = {
-    fullName: isNotEmpty(fullName),
-    eMail: validateEmail(eMail),
-    orderNo: validateOrderNo(orderNo),
-    productCode: validateOrderCode(productCode),
+    "full-name": isNotEmpty(fullName),
+    email: validateEmail(eMail),
+    "order-no": validateOrderNo(orderNo),
+    "product-code": validateOrderCode(productCode),
     quantity: validateInteger(quantity),
-    complaintCheckboxes: [...complaintCheckboxes].some((el) => el.checked),
-    complaintDesc: isChecked(otherComplaint, complaintDesc),
-    solutionRadios: [...solutionRadios].some((el) => el.checked),
-    solutionDesc: isChecked(otherSolution, solutionDesc),
+    "complaints-group": [...complaintCheckboxes].some((el) => el.checked),
+    "complaint-description": isChecked(otherComplaint, complaintDesc),
+    "solutions-group": [...solutionRadios].some((el) => el.checked),
+    "solution-description": isChecked(otherSolution, solutionDesc),
   };
+
   return formStatus;
 }
 
