@@ -3,13 +3,19 @@ const eMail = document.getElementById("email");
 const orderNo = document.getElementById("order-no");
 const productCode = document.getElementById("product-code");
 const quantity = document.getElementById("quantity");
+const complaintFieldset = document.getElementById("complaints-group");
 const complaintCheckboxes = document.querySelectorAll('input[type="checkbox"]');
 const complaintDesc = document.getElementById("complaint-description");
 const solutionRadios = document.querySelectorAll('input[type="radio"]');
 const solutionDesc = document.getElementById("solution-description");
+const solutionFieldset = document.getElementById("solutions-group");
+const submitBtn = document.getElementById("submit-btn");
+const otherComplaint = document.getElementById("other-complaint");
+const otherSolution = document.getElementById("other-solution");
 
-function setClass(element, boolCheck) {
-  if (boolCheck) {
+//Function for updating border color
+function setClass(element, booleanCheck) {
+  if (booleanCheck) {
     element.classList.remove("red-border");
     element.classList.add("green-border");
   } else {
@@ -26,7 +32,38 @@ function isNotEmpty(element) {
 //Check if email pattern is acceptable
 function validateEmail(element) {
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailPattern.test(element.value);
+  return emailPattern.test(element.value.trim());
+}
+//Check if order No. has 10 digits starting with 2024
+function validateOrderNo(element) {
+  const orderPattern = /^2024[\d]{6}$/;
+  return orderPattern.test(element.value.trim());
+}
+//Check if product-code follows the pattern XX##-X###-XX#
+function validateOrderCode(element) {
+  const orderPattern = /^[a-zA-Z]{2}\d{2}\-[a-zA-Z]\d{3}\-[a-zA-Z]{2}\d$/;
+  return orderPattern.test(element.value.trim());
+}
+
+//Check if the quantity field contains a positive integer
+function validateInteger(element) {
+  return element.value.trim() > 0;
+}
+
+//Check if any complaint checkbox is checked
+function validateChecked(field, elements) {
+  if ([...elements].some((el) => el.checked)) {
+    field.classList.remove("red-border");
+    field.classList.add("green-border");
+  } else {
+    field.classList.remove("green-border");
+    field.classList.add("red-border");
+  }
+}
+
+//Validates if character length is over 20 chars
+function validateCharLength(element) {
+  return element.value.length >= 20 ? true : false;
 }
 
 //Checks name field for changes
@@ -37,4 +74,108 @@ fullName.addEventListener("change", () => {
 //Checks email field for changes
 eMail.addEventListener("change", () => {
   setClass(eMail, validateEmail(eMail));
+});
+
+//Checks order No. field for changes
+orderNo.addEventListener("change", () => {
+  setClass(orderNo, validateOrderNo(orderNo));
+});
+
+//Checks Product Code field for changes
+productCode.addEventListener("change", () => {
+  setClass(productCode, validateOrderCode(productCode));
+});
+
+//Checks quantity field for changes
+quantity.addEventListener("change", () => {
+  setClass(quantity, validateInteger(quantity));
+});
+
+//Checks checkbox field for changes
+complaintCheckboxes.forEach((checkbox) => {
+  checkbox.addEventListener("change", () => {
+    validateChecked(complaintFieldset, complaintCheckboxes);
+  });
+});
+
+//Checks if checkbox/radio is checked and calls additional function if positive.
+function isChecked(other, field) {
+  if (!other.checked) return true;
+
+  const valid = validateCharLength(field);
+  setClass(field, valid);
+  return valid;
+}
+
+//Checks complaint field for changes
+complaintDesc.addEventListener("change", () => {
+  isChecked(otherComplaint, complaintDesc);
+});
+
+//Validates if character length is over 20 chars
+
+//Checks radio fields for changes
+solutionRadios.forEach((radio) => {
+  radio.addEventListener("change", () => {
+    validateChecked(solutionFieldset, solutionRadios);
+  });
+});
+
+//Checks solution field for changes
+solutionDesc.addEventListener("change", () => {
+  isChecked(otherSolution, solutionDesc);
+});
+
+const fieldMap = {
+  fullName,
+  eMail,
+  orderNo,
+  productCode,
+  quantity,
+  complaintCheckboxes: complaintFieldset,
+  complaintDesc,
+  solutionRadios: solutionFieldset,
+  solutionDesc,
+};
+
+function validateForm() {
+  const formStatus = {
+    fullName: isNotEmpty(fullName),
+    eMail: validateEmail(eMail),
+    orderNo: validateOrderNo(orderNo),
+    productCode: validateOrderCode(productCode),
+    quantity: validateInteger(quantity),
+    complaintCheckboxes: [...complaintCheckboxes].some((el) => el.checked),
+    complaintDesc: isChecked(otherComplaint, complaintDesc),
+    solutionRadios: [...solutionRadios].some((el) => el.checked),
+    solutionDesc: isChecked(otherSolution, solutionDesc),
+  };
+  return formStatus;
+}
+
+function isValid(form) {
+  let formIsValid = true;
+
+  for (const key in form) {
+    if (!form[key]) {
+      // only run setClass if the key has a mapped field
+      if (fieldMap[key]) {
+        setClass(fieldMap[key], false);
+      }
+
+      formIsValid = false;
+    }
+  }
+
+  return formIsValid;
+}
+
+const formElement = document.querySelector("form");
+
+formElement.addEventListener("submit", (e) => {
+  const form = validateForm();
+
+  if (!isValid(form)) {
+    e.preventDefault();
+  }
 });
